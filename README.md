@@ -11,7 +11,7 @@ npm run build && npm start   # producción
 ```
 
 ## Qué cambiar
-- **Marca, WhatsApp, ciudad, Instagram, envío:** `lib/config.js` (el número va con indicativo, sin `+`; ahora es el placeholder `573000000000`).
+- **Marca, WhatsApp, ciudad, Instagram, envío:** `lib/config.js` (el número va con indicativo, sin `+`).
 - **Productos y categorías:** `lib/products.js` (slug, nombre, categoría, precio en COP, colores, tallas, destacado).
 - **Dibujo de las gorras:** `components/CapArt.jsx` (SVG propio por categoría; no hay imágenes).
 - **Estilos:** `app/globals.css`.
