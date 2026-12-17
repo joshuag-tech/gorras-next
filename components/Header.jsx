@@ -12,7 +12,7 @@ const links = [
   { href: "/carrito", label: "Carrito" },
 ];
 
-export default function Header() {
+export default function Header({ auth = null }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const { count, ready } = useCart();
@@ -56,6 +56,7 @@ export default function Header() {
               )}
             </Link>
           ))}
+          {auth}
         </nav>
         <button
           ref={burgerRef}

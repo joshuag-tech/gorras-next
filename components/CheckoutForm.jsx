@@ -17,9 +17,9 @@ function validate(v) {
   return e;
 }
 
-export default function CheckoutForm() {
+export default function CheckoutForm({ initialName = "" }) {
   const { lines, ready, subtotal, shipping, total, clear } = useCart();
-  const [values, setValues] = useState(empty);
+  const [values, setValues] = useState({ ...empty, nombre: initialName });
   const [errors, setErrors] = useState({});
   const [url, setUrl] = useState(null);
 

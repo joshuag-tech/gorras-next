@@ -150,3 +150,15 @@ input[aria-invalid="true"] { border-color: #b00020; }
 .footer .logo { color: #fff; }
 @media (min-width: 760px) { .footer-grid { grid-template-columns: 2fr 1fr 1fr; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Cuentas (WorkOS) */
+.auth { display: flex; flex-direction: column; gap: .5rem; padding-top: .5rem; border-top: 1px solid #ffffff22; margin-top: .25rem; }
+.auth form { margin: 0; }
+.nav .auth a, .nav .auth button { color: #fff; border-color: #fff; padding: .4rem .9rem; font-size: .9rem; display: inline-flex; justify-content: center; }
+.nav .auth a.btn:hover, .nav .auth button:hover { background: #ffffff1f; }
+.nav .auth a.auth-user { border: 0; padding: .3rem .25rem; text-decoration: underline; text-underline-offset: 4px; max-width: 18ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+@media (min-width: 760px) { .auth { flex-direction: row; align-items: center; border: 0; margin: 0; padding: 0; gap: .8rem; } }
+.account-card { display: flex; gap: 1.2rem; align-items: center; margin: 1.2rem 0; padding: 1.2rem; border: 1px solid #14213d22; border-radius: 12px; background: #fff; max-width: 520px; }
+.account-card dl { margin: 0; } .account-card dt { font-size: .8rem; color: #555; } .account-card dd { margin: 0 0 .6rem; font-weight: 600; word-break: break-word; }
+.avatar { border-radius: 50%; object-fit: cover; }
+.account-actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }

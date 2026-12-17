@@ -1,12 +1,15 @@
 import CheckoutForm from "@/components/CheckoutForm";
+import { getCurrentUser } from "@/lib/auth";
 
 export const metadata = { title: "Finalizar pedido", description: "Completa tus datos y envía tu pedido por WhatsApp. Pago contraentrega." };
 
-export default function Checkout() {
+export default async function Checkout() {
+  const user = await getCurrentUser();
+  const nombre = user ? [user.firstName, user.lastName].filter(Boolean).join(" ") : "";
   return (
     <div className="container section">
       <h1>Finalizar pedido</h1>
-      <CheckoutForm />
+      <CheckoutForm initialName={nombre} />
     </div>
   );
 }

@@ -2,6 +2,7 @@ import "./globals.css";
 import { BRAND, SITE_URL } from "@/lib/config";
 import { CartProvider } from "@/components/CartProvider";
 import Header from "@/components/Header";
+import AuthButtons from "@/components/AuthButtons";
 import Footer from "@/components/Footer";
 
 export const metadata = {
@@ -19,7 +20,7 @@ export default function RootLayout({ children }) {
       <body>
         <a href="#contenido" className="skip">Saltar al contenido</a>
         <CartProvider>
-          <Header />
+          <Header auth={<AuthButtons />} />
           <main id="contenido">{children}</main>
           <Footer />
         </CartProvider>
