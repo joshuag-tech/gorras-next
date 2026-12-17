@@ -28,8 +28,8 @@ export default function ProductDetail({ product }) {
 
   return (
     <div className="detail">
-      <div className="detail-art" style={{ background: `${color.hex}22` }}>
-        <CapArt category={product.categoria} color={color.hex} label={`${product.nombre} en ${color.nombre}`} />
+      <div className="detail-art" style={{ background: `radial-gradient(circle at 50% 38%, ${color.hex}44, ${color.hex}14 72%)` }}>
+        <CapArt category={product.categoria} color={color.hex} accent={color.acento} label={`${product.nombre} en ${color.nombre}`} />
       </div>
       <div className="detail-info">
         <p className="card-cat">{getCategory(product.categoria)?.name}</p>

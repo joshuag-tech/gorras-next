@@ -8,8 +8,8 @@ export default function ProductCard({ product }) {
   return (
     <article className="card">
       <Link href={`/producto/${product.slug}`} className="card-link">
-        <div className="card-art" style={{ background: `${product.colores[0].hex}22` }}>
-          <CapArt category={product.categoria} color={product.colores[0].hex} label={`${product.nombre} en ${product.colores[0].nombre}`} />
+        <div className="card-art" style={{ background: `radial-gradient(circle at 50% 38%, ${product.colores[0].hex}44, ${product.colores[0].hex}14 72%)` }}>
+          <CapArt category={product.categoria} color={product.colores[0].hex} accent={product.colores[0].acento} label={`${product.nombre} en ${product.colores[0].nombre}`} />
         </div>
         <div className="card-body">
           <p className="card-cat">{cat?.name}</p>

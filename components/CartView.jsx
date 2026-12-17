@@ -24,11 +24,12 @@ export default function CartView() {
     <div className="cart">
       <ul className="cart-list">
         {lines.map((l) => {
-          const hex = l.product.colores.find((c) => c.nombre === l.color)?.hex || l.product.colores[0].hex;
+          const col = l.product.colores.find((c) => c.nombre === l.color) || l.product.colores[0];
+          const hex = col.hex;
           return (
             <li key={l.key} className="cart-item">
-              <div className="cart-art" style={{ background: `${hex}22` }}>
-                <CapArt category={l.product.categoria} color={hex} label={`${l.product.nombre} en ${l.color}`} />
+              <div className="cart-art" style={{ background: `radial-gradient(circle at 50% 38%, ${hex}44, ${hex}14 72%)` }}>
+                <CapArt category={l.product.categoria} color={hex} accent={col.acento} label={`${l.product.nombre} en ${l.color}`} />
               </div>
               <div className="cart-info">
                 <Link href={`/producto/${l.slug}`}><strong>{l.product.nombre}</strong></Link>

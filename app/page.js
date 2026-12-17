@@ -28,7 +28,7 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-art" aria-hidden="true">
-            <CapArt category="snapback" color="#e63946" />
+            <CapArt category="snapback" color="#ff2e2e" accent="#16161a" />
           </div>
         </div>
       </section>
@@ -40,7 +40,7 @@ export default function Home() {
             const p = products.find((x) => x.categoria === c.id);
             return (
               <Link key={c.id} href={`/tienda?cat=${c.id}`} className="cat">
-                <CapArt category={c.id} color={p.colores[0].hex} label={`Categoría ${c.name}`} />
+                <CapArt category={c.id} color={p.colores[0].hex} accent={p.colores[0].acento} label={`Categoría ${c.name}`} />
                 <strong>{c.name}</strong>
                 <span className="muted">{c.desc}</span>
               </Link>
