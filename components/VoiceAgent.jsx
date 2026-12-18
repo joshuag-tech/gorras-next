@@ -8,7 +8,7 @@ export default function VoiceAgent() {
   if (!agentId) return null;
   return (
     <>
-      <elevenlabs-convai agent-id={agentId} override-language="es" class="ph-no-capture"></elevenlabs-convai>
+      <elevenlabs-convai agent-id={agentId} class="ph-no-capture"></elevenlabs-convai>
       <Script src="https://unpkg.com/@elevenlabs/convai-widget-embed" strategy="afterInteractive" />
     </>
   );

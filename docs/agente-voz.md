@@ -63,6 +63,6 @@ Título: Catálogo y políticas de Cumbre Caps
 
 ## Ajustes obligatorios para que funcione en la página
 1. **Advanced → Authentication:** desactivada (el widget necesita un agente público).
-2. **Security → Allowlist:** agrega `gorras-next.vercel.app` y `localhost:3010`.
+2. **Security → Allowlist:** agrega `gorras-next.vercel.app` (ElevenLabs no acepta `localhost`; para probar en tu computador, quita la allowlist un momento o usa el botón "Preview" de ElevenLabs). El idioma español va como idioma por defecto del agente, sin overrides.
 3. Copia el **Agent ID** (empieza con `agent_`). Es público: se puede pegar en el chat y va en la variable `NEXT_PUBLIC_ELEVENLABS_AGENT_ID`.
 4. Plan gratis: minutos limitados. Prueba con preguntas cortas.
