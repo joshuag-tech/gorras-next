@@ -23,7 +23,7 @@ export default async function AuthButtons() {
 
   return (
     <div className="auth">
-      <Link href="/mi-cuenta" className="auth-user">{displayName(user)}</Link>
+      <Link href="/mi-cuenta" className="auth-user ph-no-capture">{displayName(user)}</Link>
       <form action={cerrarSesion}>
         <button type="submit" className="btn btn-ghost btn-sm">Cerrar sesión</button>
       </form>

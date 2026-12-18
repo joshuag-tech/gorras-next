@@ -49,7 +49,7 @@ export default async function MiCuenta() {
         )}
         <dl>
           <div><dt>Nombre</dt><dd>{displayName(user)}</dd></div>
-          <div><dt>Correo</dt><dd>{user.email}</dd></div>
+          <div><dt>Correo</dt><dd className="ph-no-capture">{user.email}</dd></div>
         </dl>
       </div>
       <div className="account-actions">

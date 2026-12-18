@@ -48,3 +48,12 @@ Si Supabase está configurado, los pedidos de usuarios con sesión se guardan a 
 4. Local: ponlas en `.env.local`. Producción: en Vercel, *Settings -> Environment Variables*, agrega ambas y haz un nuevo deploy.
 
 Los precios y totales se recalculan en el servidor a partir de `lib/products.js` y `lib/config.js`; el cliente solo envía slug, color, talla y cantidad.
+
+## Métricas (PostHog)
+
+La tienda usa PostHog para analítica de producto. Es opcional: si `NEXT_PUBLIC_POSTHOG_KEY` está vacía, no se carga nada y el sitio funciona igual.
+
+- Variables: `NEXT_PUBLIC_POSTHOG_KEY` (clave pública del proyecto, `phc_...`) y `NEXT_PUBLIC_POSTHOG_HOST` (`https://us.i.posthog.com`). En Vercel, agrégalas y vuelve a desplegar.
+- Se inicia en `instrumentation-client.js`; los eventos pasan por `/ingest` (proxy en `next.config.mjs`) para evitar bloqueadores.
+- Eventos propios (sin datos personales): `producto_agregado`, `checkout_iniciado` y `pedido_enviado`. Además hay pageviews automáticos.
+- Usuarios con sesión: se identifican solo con el id de WorkOS (nunca correo ni nombre) y se reinicia la identidad al cerrar sesión.

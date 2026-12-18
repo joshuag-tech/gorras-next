@@ -6,6 +6,7 @@ import CapArt from "./CapArt";
 import { useCart } from "./CartProvider";
 import { formatCOP } from "@/lib/format";
 import { getCategory } from "@/lib/products";
+import { track } from "@/lib/analytics";
 
 export default function ProductDetail({ product }) {
   const { addItem } = useCart();
@@ -21,6 +22,7 @@ export default function ProductDetail({ product }) {
     const n = norm(qty);
     setQty(String(n));
     addItem({ slug: product.slug, color: color.nombre, size, qty: n });
+    track("producto_agregado", { slug: product.slug, categoria: product.categoria, color: color.nombre, talla: size, cantidad: n, precio: product.precio });
     setAdded(true);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setAdded(false), 4000);

@@ -4,6 +4,8 @@ import { CartProvider } from "@/components/CartProvider";
 import Header from "@/components/Header";
 import AuthButtons from "@/components/AuthButtons";
 import Footer from "@/components/Footer";
+import PostHogIdentify from "@/components/PostHogIdentify";
+import { getCurrentUser } from "@/lib/auth";
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -14,11 +16,13 @@ export const metadata = {
 
 export const viewport = { width: "device-width", initialScale: 1, themeColor: "#14213d" };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const user = await getCurrentUser();
   return (
     <html lang="es-CO">
       <body>
         <a href="#contenido" className="skip">Saltar al contenido</a>
+        <PostHogIdentify userId={user?.id ?? null} />
         <CartProvider>
           <Header auth={<AuthButtons />} />
           <main id="contenido">{children}</main>

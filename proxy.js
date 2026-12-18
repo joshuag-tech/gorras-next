@@ -16,5 +16,5 @@ export default async function proxy(request, event) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|ingest(?:/|$)|robots.txt|sitemap.xml|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };

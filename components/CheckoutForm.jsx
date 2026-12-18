@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "./CartProvider";
 import { formatCOP } from "@/lib/format";
 import { BRAND } from "@/lib/config";
 import { crearPedido } from "@/app/checkout/actions";
+import { track } from "@/lib/analytics";
 
 const empty = { nombre: "", telefono: "", ciudad: "", direccion: "", notas: "" };
 
@@ -26,6 +27,14 @@ export default function CheckoutForm({ initialName = "", loggedIn = false, order
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState("");
   const busy = useRef(false);
+  const iniciado = useRef(false);
+
+  // checkout_iniciado: una vez por montaje, cuando ya hay productos.
+  useEffect(() => {
+    if (!ready || !lines.length || iniciado.current) return;
+    iniciado.current = true;
+    track("checkout_iniciado", { items: lines.reduce((s, l) => s + l.qty, 0), subtotal });
+  }, [ready, lines, subtotal]);
 
   const onChange = (e) => setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
 
@@ -50,6 +59,8 @@ export default function CheckoutForm({ initialName = "", loggedIn = false, order
     try {
       let orderRef = "";
       let aviso = "";
+      let guardado = false;
+      let motivo;
       if (ordersEnabled) {
         setSaving(true);
         const generico = "No pudimos guardar tu pedido en tu cuenta, pero puedes enviarlo por WhatsApp.";
@@ -58,16 +69,26 @@ export default function CheckoutForm({ initialName = "", loggedIn = false, order
             ...values,
             items: lines.map((l) => ({ slug: l.slug, color: l.color, size: l.size, qty: l.qty })),
           });
+          guardado = Boolean(r?.ok);
+          if (!r?.ok) motivo = r?.motivo || "error";
           if (r?.ok) orderRef = r.id.slice(0, 8).toUpperCase();
           else if (r?.motivo === "sesion") aviso = "Tu sesión expiró; vuelve a iniciar sesión para guardar el pedido. Aun así puedes enviarlo por WhatsApp.";
           else if (r?.motivo === "limite") aviso = "Hiciste varios pedidos seguidos; espera un minuto para guardar otro. Aun así puedes enviarlo por WhatsApp.";
           else aviso = generico;
         } catch {
           aviso = generico;
+          motivo = "error";
         }
         setSaving(false);
       }
       setNotice(aviso);
+      track("pedido_enviado", {
+        guardado,
+        ...(guardado ? {} : { motivo: ordersEnabled ? motivo : "desactivado" }),
+        total,
+        items: lines.reduce((s, l) => s + l.qty, 0),
+        con_sesion: loggedIn,
+      });
       const items = lines
         .map((l) => `• ${l.qty} x ${l.product.nombre} (${l.color}, ${l.size}) - ${formatCOP(l.total)}`)
         .join("\n");
@@ -94,7 +115,7 @@ export default function CheckoutForm({ initialName = "", loggedIn = false, order
         <h2>¡Pedido listo para enviar!</h2>
         {notice && <p className="error">{notice}</p>}
         <p>Se abrió WhatsApp con tu pedido. Si no se abrió, usa el botón. Confirmaremos contigo el envío y el pago contraentrega.</p>
-        <a className="btn btn-primary" href={url} target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
+        <a className="btn btn-primary ph-no-capture" href={url} target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
         <button type="button" className="btn btn-ghost" onClick={() => { clear(); setUrl(null); setValues(empty); }}>Vaciar carrito y terminar</button>
       </div>
     );
