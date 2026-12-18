@@ -36,8 +36,8 @@ export async function crearPedido(datos) {
 
 async function crearPedidoInterno(datos) {
   try {
+    // Sin sesion tambien se guarda (pedido de invitado, user_id vacio).
     const user = await getCurrentUser();
-    if (!user) return { ok: false, motivo: "sesion" };
     const db = getSupabaseAdmin();
     if (!db) return { ok: false, motivo: "no-configurado" };
 
@@ -61,19 +61,24 @@ async function crearPedidoInterno(datos) {
     const subtotal = items.reduce((s, l) => s + l.precio * l.qty, 0);
     const envio = subtotal >= SHIPPING.freeFrom ? 0 : SHIPPING.cost;
 
+    // Limites anti-spam: por usuario (o por telefono si es invitado) y un tope global de invitados.
     const desde = new Date(Date.now() - 60_000).toISOString();
-    const { count } = await db
-      .from("pedidos")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("created_at", desde);
+    const recientes = () => db.from("pedidos").select("id", { count: "exact", head: true }).gte("created_at", desde);
+    const { count, error: errCount } = await (user
+      ? recientes().eq("user_id", user.id)
+      : recientes().eq("telefono", telefono));
+    if (errCount) throw new Error(errCount.message);
     if ((count ?? 0) >= 3) return { ok: false, motivo: "limite" };
+    if (!user) {
+      const { count: invitados } = await recientes().is("user_id", null);
+      if ((invitados ?? 0) >= 20) return { ok: false, motivo: "limite" };
+    }
 
     const { data, error } = await db
       .from("pedidos")
       .insert({
-        user_id: user.id,
-        user_email: user.email ?? null,
+        user_id: user?.id ?? null,
+        user_email: user?.email ?? null,
         nombre, telefono, ciudad, direccion,
         notas: notas || null,
         items,

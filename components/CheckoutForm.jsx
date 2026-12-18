@@ -50,7 +50,7 @@ export default function CheckoutForm({ initialName = "", loggedIn = false, order
     try {
       let orderRef = "";
       let aviso = "";
-      if (loggedIn && ordersEnabled) {
+      if (ordersEnabled) {
         setSaving(true);
         const generico = "No pudimos guardar tu pedido en tu cuenta, pero puedes enviarlo por WhatsApp.";
         try {
@@ -132,7 +132,7 @@ export default function CheckoutForm({ initialName = "", loggedIn = false, order
           <textarea id="notas" name="notas" rows="3" value={values.notas} onChange={onChange} />
         </div>
         <button type="submit" className="btn btn-primary btn-block" disabled={saving}>{saving ? "Guardando…" : "Enviar pedido por WhatsApp"}</button>
-        {!loggedIn && ordersEnabled && <p className="muted"><a href="/iniciar-sesion">Inicia sesión</a> para guardar tus pedidos.</p>}
+        {!loggedIn && ordersEnabled && <p className="muted"><a href="/iniciar-sesion">Inicia sesión</a> si quieres ver tus pedidos en “Mi cuenta”.</p>}
         <p className="muted">No se hace ningún cobro en línea: pagas contraentrega.</p>
       </form>
       <aside className="summary" aria-label="Resumen del pedido">
