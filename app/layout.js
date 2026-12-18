@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import AuthButtons from "@/components/AuthButtons";
 import Footer from "@/components/Footer";
 import PostHogIdentify from "@/components/PostHogIdentify";
+import VoiceAgent from "@/components/VoiceAgent";
 import { getCurrentUser } from "@/lib/auth";
 
 export const metadata = {
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }) {
           <main id="contenido">{children}</main>
           <Footer />
         </CartProvider>
+        <VoiceAgent />
       </body>
     </html>
   );
