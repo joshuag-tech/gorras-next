@@ -28,6 +28,13 @@ function buildItems(raw) {
 }
 
 export async function crearPedido(datos) {
+  const r = await crearPedidoInterno(datos);
+  // Sin datos personales: solo el motivo, para poder diagnosticar en los logs de Vercel.
+  if (!r.ok) console.warn("crearPedido: no guardado, motivo =", r.motivo);
+  return r;
+}
+
+async function crearPedidoInterno(datos) {
   try {
     const user = await getCurrentUser();
     if (!user) return { ok: false, motivo: "sesion" };
