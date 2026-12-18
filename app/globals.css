@@ -162,3 +162,11 @@ input[aria-invalid="true"] { border-color: #b00020; }
 .account-card dl { margin: 0; } .account-card dt { font-size: .8rem; color: #555; } .account-card dd { margin: 0 0 .6rem; font-weight: 600; word-break: break-word; }
 .avatar { border-radius: 50%; object-fit: cover; }
 .account-actions { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; }
+
+.orders { margin-top: 2rem; max-width: 640px; }
+.order-list { list-style: none; padding: 0; display: grid; gap: .8rem; }
+.order { padding: 1rem; border: 1px solid #14213d22; border-radius: 12px; background: #fff; display: grid; gap: .4rem; }
+.order p { margin: 0; }
+.order-head { display: flex; justify-content: space-between; gap: .5rem; align-items: center; }
+.badge { font-size: .75rem; font-weight: 700; padding: .15rem .55rem; border-radius: 999px; background: #ffe9a8; color: #5c4400; }
+.badge-cancelado { background: #e5e7eb; color: #444; }

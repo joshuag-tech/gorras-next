@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useCart } from "./CartProvider";
 import { formatCOP } from "@/lib/format";
 import { BRAND } from "@/lib/config";
+import { crearPedido } from "@/app/checkout/actions";
 
 const empty = { nombre: "", telefono: "", ciudad: "", direccion: "", notas: "" };
 
@@ -17,15 +18,18 @@ function validate(v) {
   return e;
 }
 
-export default function CheckoutForm({ initialName = "" }) {
+export default function CheckoutForm({ initialName = "", loggedIn = false, ordersEnabled = false }) {
   const { lines, ready, subtotal, shipping, total, clear } = useCart();
   const [values, setValues] = useState({ ...empty, nombre: initialName });
   const [errors, setErrors] = useState({});
   const [url, setUrl] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [notice, setNotice] = useState("");
+  const busy = useRef(false);
 
   const onChange = (e) => setValues((v) => ({ ...v, [e.target.name]: e.target.value }));
 
-  function onSubmit(e) {
+  async function onSubmit(e) {
     e.preventDefault();
     const errs = validate(values);
     setErrors(errs);
@@ -33,18 +37,53 @@ export default function CheckoutForm({ initialName = "" }) {
       document.getElementById(Object.keys(errs)[0])?.focus();
       return;
     }
-    const items = lines
-      .map((l) => `• ${l.qty} x ${l.product.nombre} (${l.color}, ${l.size}) - ${formatCOP(l.total)}`)
-      .join("\n");
-    const msg =
-      `Hola ${BRAND.name}, quiero hacer este pedido:\n\n${items}\n\n` +
-      `Subtotal: ${formatCOP(subtotal)}\nEnvío: ${shipping === 0 ? "Gratis" : formatCOP(shipping)}\nTotal: ${formatCOP(total)}\n` +
-      `Pago: contraentrega\n\nDatos de envío:\nNombre: ${values.nombre.trim()}\nTeléfono: ${values.telefono.trim()}\n` +
-      `Ciudad: ${values.ciudad.trim()}\nDirección: ${values.direccion.trim()}` +
-      (values.notas.trim() ? `\nNotas: ${values.notas.trim()}` : "");
-    const link = `https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent(msg)}`;
-    setUrl(link);
-    window.open(link, "_blank", "noopener,noreferrer");
+    if (busy.current) return;
+    busy.current = true;
+    // Abrir la ventana ANTES de cualquier await (Safari bloquea window.open tras await).
+    let w = null;
+    try {
+      w = window.open("", "_blank");
+      if (w) w.opener = null;
+    } catch {
+      w = null;
+    }
+    try {
+      let orderRef = "";
+      let aviso = "";
+      if (loggedIn && ordersEnabled) {
+        setSaving(true);
+        const generico = "No pudimos guardar tu pedido en tu cuenta, pero puedes enviarlo por WhatsApp.";
+        try {
+          const r = await crearPedido({
+            ...values,
+            items: lines.map((l) => ({ slug: l.slug, color: l.color, size: l.size, qty: l.qty })),
+          });
+          if (r?.ok) orderRef = r.id.slice(0, 8).toUpperCase();
+          else if (r?.motivo === "sesion") aviso = "Tu sesión expiró; vuelve a iniciar sesión para guardar el pedido. Aun así puedes enviarlo por WhatsApp.";
+          else if (r?.motivo === "limite") aviso = "Hiciste varios pedidos seguidos; espera un minuto para guardar otro. Aun así puedes enviarlo por WhatsApp.";
+          else aviso = generico;
+        } catch {
+          aviso = generico;
+        }
+        setSaving(false);
+      }
+      setNotice(aviso);
+      const items = lines
+        .map((l) => `• ${l.qty} x ${l.product.nombre} (${l.color}, ${l.size}) - ${formatCOP(l.total)}`)
+        .join("\n");
+      const msg =
+        `Hola ${BRAND.name}, quiero hacer este pedido${orderRef ? ` (N.º ${orderRef})` : ""}:\n\n${items}\n\n` +
+        `Subtotal: ${formatCOP(subtotal)}\nEnvío: ${shipping === 0 ? "Gratis" : formatCOP(shipping)}\nTotal: ${formatCOP(total)}\n` +
+        `Pago: contraentrega\n\nDatos de envío:\nNombre: ${values.nombre.trim()}\nTeléfono: ${values.telefono.trim()}\n` +
+        `Ciudad: ${values.ciudad.trim()}\nDirección: ${values.direccion.trim()}` +
+        (values.notas.trim() ? `\nNotas: ${values.notas.trim()}` : "");
+      const link = `https://wa.me/${BRAND.whatsapp}?text=${encodeURIComponent(msg)}`;
+      setUrl(link);
+      if (w) w.location.href = link;
+    } finally {
+      busy.current = false;
+      setSaving(false);
+    }
   }
 
   if (!ready) return <p className="muted">Cargando…</p>;
@@ -53,6 +92,7 @@ export default function CheckoutForm({ initialName = "" }) {
     return (
       <div className="empty">
         <h2>¡Pedido listo para enviar!</h2>
+        {notice && <p className="error">{notice}</p>}
         <p>Se abrió WhatsApp con tu pedido. Si no se abrió, usa el botón. Confirmaremos contigo el envío y el pago contraentrega.</p>
         <a className="btn btn-primary" href={url} target="_blank" rel="noopener noreferrer">Abrir WhatsApp</a>
         <button type="button" className="btn btn-ghost" onClick={() => { clear(); setUrl(null); setValues(empty); }}>Vaciar carrito y terminar</button>
@@ -91,7 +131,8 @@ export default function CheckoutForm({ initialName = "" }) {
           <label htmlFor="notas">Notas (opcional)</label>
           <textarea id="notas" name="notas" rows="3" value={values.notas} onChange={onChange} />
         </div>
-        <button type="submit" className="btn btn-primary btn-block">Enviar pedido por WhatsApp</button>
+        <button type="submit" className="btn btn-primary btn-block" disabled={saving}>{saving ? "Guardando…" : "Enviar pedido por WhatsApp"}</button>
+        {!loggedIn && ordersEnabled && <p className="muted"><a href="/iniciar-sesion">Inicia sesión</a> para guardar tus pedidos.</p>}
         <p className="muted">No se hace ningún cobro en línea: pagas contraentrega.</p>
       </form>
       <aside className="summary" aria-label="Resumen del pedido">

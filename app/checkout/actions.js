@@ -1,0 +1,87 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { getCurrentUser } from "@/lib/auth";
+import { getSupabaseAdmin } from "@/lib/supabase";
+import { getProduct } from "@/lib/products";
+import { SHIPPING } from "@/lib/config";
+
+const MAX_LINES = 50;
+const str = (v, max) => (typeof v === "string" ? v.trim().slice(0, max + 1) : "");
+
+// Misma logica que sanitize() del carrito, pero estricta: si algo es invalido, se rechaza.
+function buildItems(raw) {
+  if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_LINES) return null;
+  const map = new Map();
+  for (const i of raw) {
+    if (!i || typeof i.slug !== "string" || typeof i.color !== "string" || typeof i.size !== "string") return null;
+    const p = getProduct(i.slug);
+    if (!p || !p.colores.some((c) => c.nombre === i.color) || !p.tallas.includes(i.size)) return null;
+    const qty = Number(i.qty);
+    if (!Number.isInteger(qty) || qty < 1 || qty > 99) return null;
+    const k = `${i.slug}|${i.color}|${i.size}`;
+    const prev = map.get(k);
+    const total = Math.min(99, (prev?.qty ?? 0) + qty);
+    map.set(k, { slug: p.slug, nombre: p.nombre, color: i.color, size: i.size, qty: total, precio: p.precio });
+  }
+  return [...map.values()];
+}
+
+export async function crearPedido(datos) {
+  try {
+    const user = await getCurrentUser();
+    if (!user) return { ok: false, motivo: "sesion" };
+    const db = getSupabaseAdmin();
+    if (!db) return { ok: false, motivo: "no-configurado" };
+
+    const nombre = str(datos?.nombre, 100);
+    const telefono = str(datos?.telefono, 20);
+    const ciudad = str(datos?.ciudad, 80);
+    const direccion = str(datos?.direccion, 200);
+    const notas = str(datos?.notas, 500);
+    if (
+      nombre.length < 3 || nombre.length > 100 ||
+      !/^\+?\d{10,13}$/.test(telefono.replace(/[\s\-().]/g, "")) || telefono.length > 20 ||
+      ciudad.length < 2 || ciudad.length > 80 ||
+      direccion.length < 6 || direccion.length > 200 ||
+      notas.length > 500
+    )
+      return { ok: false, motivo: "datos" };
+
+    const items = buildItems(datos?.items);
+    if (!items) return { ok: false, motivo: "carrito" };
+
+    const subtotal = items.reduce((s, l) => s + l.precio * l.qty, 0);
+    const envio = subtotal >= SHIPPING.freeFrom ? 0 : SHIPPING.cost;
+
+    const desde = new Date(Date.now() - 60_000).toISOString();
+    const { count } = await db
+      .from("pedidos")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user.id)
+      .gte("created_at", desde);
+    if ((count ?? 0) >= 3) return { ok: false, motivo: "limite" };
+
+    const { data, error } = await db
+      .from("pedidos")
+      .insert({
+        user_id: user.id,
+        user_email: user.email ?? null,
+        nombre, telefono, ciudad, direccion,
+        notas: notas || null,
+        items,
+        subtotal, envio, total: subtotal + envio,
+      })
+      .select("id")
+      .single();
+    if (error) {
+      console.error("Supabase: no se pudo guardar el pedido", error.message);
+      return { ok: false, motivo: "error" };
+    }
+    revalidatePath("/mi-cuenta");
+    return { ok: true, id: data.id };
+  } catch (e) {
+    console.error("crearPedido falló", e);
+    return { ok: false, motivo: "error" };
+  }
+}

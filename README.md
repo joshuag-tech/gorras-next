@@ -37,3 +37,14 @@ La tienda usa [WorkOS AuthKit](https://workos.com/docs/authkit) para que los cli
 7. Producción: en Vercel, *Settings -> Environment Variables*, agrega `WORKOS_API_KEY`, `WORKOS_CLIENT_ID`, `WORKOS_COOKIE_PASSWORD` y `NEXT_PUBLIC_WORKOS_REDIRECT_URI` (`https://gorras-next.vercel.app/callback`) y haz un nuevo deploy.
 
 Nota técnica: como el encabezado muestra la sesión, las páginas se renderizan dinámicamente cuando las cuentas están activas.
+
+## Pedidos (Supabase)
+
+Si Supabase está configurado, los pedidos de usuarios con sesión se guardan a su nombre y aparecen en **/mi-cuenta > Mis pedidos** (con opción de cancelar los pendientes). Sin Supabase o sin sesión, el checkout sigue funcionando solo por WhatsApp.
+
+1. Crea un proyecto en https://supabase.com/dashboard.
+2. En *SQL Editor*, pega y ejecuta `supabase/migrations/0001_pedidos.sql` (crea la tabla `pedidos` con RLS activado y sin políticas: solo el servidor accede).
+3. En *Project Settings > API* copia el **Project URL** -> `SUPABASE_URL`, y en *API Keys* la **Secret key** (`sb_secret_...`) -> `SUPABASE_SECRET_KEY`. No uses prefijo `NEXT_PUBLIC_`.
+4. Local: ponlas en `.env.local`. Producción: en Vercel, *Settings -> Environment Variables*, agrega ambas y haz un nuevo deploy.
+
+Los precios y totales se recalculan en el servidor a partir de `lib/products.js` y `lib/config.js`; el cliente solo envía slug, color, talla y cantidad.
